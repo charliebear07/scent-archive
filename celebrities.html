@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celebrity Scents — The Scent Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ECE8E1;
+    --ink: #1C1B19;
+    --muted: #6E6A63;
+    --rule: #D6D1C8;
+    --faint: #B5AFA5;
+    --accent: #3F7A6C;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+  }
+  a { color: inherit; }
+
+  /* Site nav (shared with the archive page) */
+  .nav {
+    max-width: 1600px; margin: 0 auto; padding: 32px 96px 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; }
+  .brand em { font-weight: 500; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    text-decoration: none; color: var(--muted); padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+  .page {
+    max-width: 1600px; margin: 0 auto;
+    padding: 80px 96px 112px;
+    display: flex; flex-direction: column; gap: 56px;
+  }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 48px;
+    padding-bottom: 48px; border-bottom: 1px solid var(--rule);
+  }
+  .header-title { display: flex; flex-direction: column; gap: 16px; }
+  .eyebrow {
+    color: var(--accent); font-size: 11px; line-height: 14px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  h1 {
+    font-family: var(--serif); font-size: 96px; line-height: 92px; font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  h1 em { font-style: italic; }
+  .lede { flex-shrink: 0; width: 420px; color: var(--muted); font-size: 15px; line-height: 24px; }
+  .lede strong { color: var(--ink); font-weight: 500; }
+
+  /* Filters */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font: 500 12px/16px var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--rule); border-radius: 999px;
+    padding: 9px 16px; cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--faint); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip span { opacity: .6; margin-left: 4px; }
+  .legend { display: flex; gap: 20px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.said { background: var(--accent); }
+  .dot.reported { border: 1px solid var(--faint); }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 56px 32px;
+  }
+  .card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 14px;
+    outline: none;
+  }
+  .stage {
+    position: relative; height: 260px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+  .stage img, .stage svg {
+    height: 210px; width: 170px; object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .3s;
+  }
+  .stage svg { mix-blend-mode: normal; }
+  .shadow {
+    width: 120px; height: 12px; border-radius: 50%; margin-top: 2px;
+    background: radial-gradient(closest-side, rgba(28,27,25,.26), rgba(28,27,25,0));
+    transition: transform .45s, opacity .45s;
+  }
+  .who { display: flex; flex-direction: column; gap: 6px; }
+  .who-row { display: flex; align-items: baseline; gap: 10px; justify-content: space-between; }
+  .person { font-family: var(--serif); font-size: 26px; line-height: 28px; font-weight: 600; }
+  .cat {
+    color: var(--muted); font-size: 11px; line-height: 14px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .badge { flex-shrink: 0; margin-top: 2px; }
+
+  /* Hover / focus panel */
+  .info {
+    position: absolute; left: -16px; right: -16px; top: -16px;
+    min-height: calc(100% + 32px);
+    padding: 20px 20px 22px;
+    background: #F6F3EE;
+    border: 1px solid var(--rule);
+    box-shadow: 0 24px 48px -24px rgba(28,27,25,.28);
+    display: flex; flex-direction: column; gap: 12px;
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+    z-index: 5;
+  }
+  .card:hover .info, .card:focus-within .info, .card.open .info {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .25s ease, transform .25s ease, visibility 0s;
+  }
+  .card:hover .stage img, .card:focus-within .stage img,
+  .card:hover .stage svg, .card:focus-within .stage svg { transform: translateY(-6px); }
+  .info-head { display: flex; gap: 14px; align-items: flex-start; }
+  .thumb { width: 52px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .thumb img, .thumb svg { width: 52px; height: 68px; object-fit: contain; mix-blend-mode: multiply; }
+  .info .person { font-size: 22px; line-height: 24px; }
+  .perfume { font-family: var(--serif); font-size: 24px; line-height: 26px; font-weight: 600; font-style: italic; }
+  .house { color: var(--muted); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+  .how { font-size: 13px; line-height: 20px; color: var(--ink); }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
+  }
+  .status.reported { color: var(--muted); }
+  .notes { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .note { display: flex; gap: 10px; font-size: 12px; line-height: 18px; }
+  .note dt { width: 40px; flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 18px; }
+  .source { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .source a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--faint); }
+  .source a:hover { text-decoration-color: var(--accent); }
+  .more { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 500; }
+  .more:hover { text-decoration: underline; }
+
+  .footnote { color: var(--muted); font-size: 13px; line-height: 21px; max-width: 760px; border-top: 1px solid var(--rule); padding-top: 32px; }
+
+  @media (max-width: 1200px) {
+    .nav { padding: 24px 48px 0; }
+    .page { padding: 56px 48px 80px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .lede { width: auto; max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 20px 20px 0; }
+    .nav-links { gap: 18px; }
+    .page { padding: 40px 20px 64px; gap: 40px; }
+    h1 { font-size: 60px; line-height: 60px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
+    .stage { height: 200px; }
+    .stage img, .stage svg { height: 160px; width: 130px; }
+    .person { font-size: 21px; line-height: 23px; }
+    .info { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; min-height: 0; max-height: 75vh; overflow: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <a class="brand" href="index.html">The <em>scent</em> archive</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Families</a></li>
+      <li><a href="celebrities.html" aria-current="page">Celebrities</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <header class="header">
+      <div class="header-title">
+        <p class="eyebrow" id="eyebrow">Perfume Library · Celebrities</p>
+        <h1>Famous <em>noses</em></h1>
+      </div>
+      <p class="lede">
+        A hundred well-known people and the perfume on record as theirs. Hover a bottle to see the scent,
+        how we know, and the source. <strong>In their words</strong> means they said it themselves;
+        <strong>reported</strong> means it comes from press, biographers or the perfume house.
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot said"></i>In their words</span>
+        <span><i class="dot reported"></i>Reported</span>
+      </div>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <p class="footnote">
+      Compiled from published roundups including Harper's Bazaar UK, Vogue, ELLE, Allure, Town &amp; Country and the New York Post.
+      Celebrity favourites are hard to confirm and change over time; each card links to its source. Paid brand
+      ambassadors are left out unless the person has also named the scent as their own. Bottle photos appear where the
+      perfume is in our archive; the rest are drawn illustrations.
+    </p>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="celebrities-data.js"></script>
+  <script>
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // Archive bottles by name, so matching celebrities reuse the real photo and notes.
+    const ARCHIVE = {};
+    FAMILIES.forEach((f) => f.bottles.forEach(([name, house, year, img, top, heart, base]) => {
+      ARCHIVE[name] = { house, year, img, top, heart, base, family: f.name };
+    }));
+
+    // Drawn bottle for perfumes not in the archive: shape, liquid and cap vary by a hash of the name.
+    const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const LIQUIDS = ["#E8D7A4", "#DDB36C", "#C98C4C", "#E9C7C2", "#D3E2D4", "#E7E2D6", "#BFD0DC", "#9A6A44", "#3A332D", "#D9C7E0"];
+    const CAPS = ["#1C1B19", "#B59E74", "#CBC4B8", "#6B4A30", "#2F3B37"];
+    function bottleSVG(perfume, house) {
+      const h = hash(perfume + house);
+      const liquid = LIQUIDS[h % LIQUIDS.length];
+      const cap = CAPS[(h >>> 4) % CAPS.length];
+      const shape = (h >>> 8) % 5;
+      const label = esc(house.toUpperCase().slice(0, 14));
+      const bodies = [
+        // tall rectangle
+        { body: '<rect x="30" y="62" width="60" height="122" rx="6"/>', fillY: 92, neck: '<rect x="50" y="48" width="20" height="16" rx="2"/>', cap: '<rect x="44" y="18" width="32" height="32" rx="4"/>', labelY: 128 },
+        // squat square
+        { body: '<rect x="22" y="86" width="76" height="98" rx="4"/>', fillY: 108, neck: '<rect x="50" y="72" width="20" height="16" rx="2"/>', cap: '<rect x="40" y="44" width="40" height="30" rx="3"/>', labelY: 140 },
+        // round flacon
+        { body: '<circle cx="60" cy="132" r="52"/>', fillY: 104, neck: '<rect x="50" y="68" width="20" height="16" rx="2"/>', cap: '<circle cx="60" cy="52" r="18"/>', labelY: 138 },
+        // slim cylinder
+        { body: '<rect x="38" y="52" width="44" height="132" rx="20"/>', fillY: 80, neck: '<rect x="52" y="40" width="16" height="14" rx="2"/>', cap: '<rect x="46" y="10" width="28" height="32" rx="14"/>', labelY: 124 },
+        // faceted
+        { body: '<path d="M34 70 L86 70 L98 92 L98 166 L86 184 L34 184 L22 166 L22 92 Z"/>', fillY: 100, neck: '<rect x="50" y="56" width="20" height="16" rx="2"/>', cap: '<path d="M42 26 L78 26 L84 58 L36 58 Z"/>', labelY: 134 },
+      ][shape];
+      const id = "c" + h;
+      return `<svg viewBox="0 0 120 200" role="img" aria-label="Illustrated ${esc(perfume)} bottle">
+        <defs><clipPath id="${id}">${bodies.body}</clipPath>
+        <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".06"/></linearGradient></defs>
+        <g fill="rgba(255,255,255,.55)" stroke="rgba(28,27,25,.22)" stroke-width="1">${bodies.neck}${bodies.body}</g>
+        <g clip-path="url(#${id})"><rect x="0" y="${bodies.fillY}" width="120" height="200" fill="${liquid}" opacity=".9"/>
+          <rect x="0" y="0" width="120" height="200" fill="url(#${id}g)"/></g>
+        <g fill="${cap}">${bodies.cap}</g>
+        <rect x="36" y="${bodies.labelY - 11}" width="48" height="18" fill="#F6F3EE" stroke="rgba(28,27,25,.15)"/>
+        <text x="60" y="${bodies.labelY + 1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="5.2" font-weight="600" letter-spacing=".6" fill="#1C1B19">${label}</text>
+      </svg>`;
+    }
+
+    const people = CELEBRITIES.map(([person, cat, perfume, house, match, how, src, status]) => {
+      const a = match ? ARCHIVE[match] : null;
+      return { person, cat, perfume, house, a, how, src: SOURCES[src], status };
+    });
+    document.getElementById("eyebrow").textContent = `Perfume Library · ${people.length} famous noses`;
+
+    const art = (p, cls = "") => p.a
+      ? `<img src="images/${p.a.img}.jpg" alt="${esc(p.perfume)} by ${esc(p.house)}" loading="lazy">`
+      : bottleSVG(p.perfume, p.house);
+
+    const card = (p, i) => `
+      <article class="card" tabindex="0" data-cat="${esc(p.cat)}" aria-label="${esc(p.person)}: ${esc(p.perfume)} by ${esc(p.house)}">
+        <div class="stage">${art(p)}<div class="shadow"></div></div>
+        <div class="who">
+          <div class="who-row">
+            <h2 class="person">${esc(p.person)}</h2>
+            <i class="dot ${p.status} badge" title="${p.status === "said" ? "In their words" : "Reported"}"></i>
+          </div>
+          <span class="cat">${esc(p.cat)}</span>
+        </div>
+        <div class="info">
+          <div class="info-head">
+            <div class="thumb">${art(p)}</div>
+            <div>
+              <p class="person">${esc(p.person)}</p>
+              <span class="cat">${esc(p.cat)}</span>
+            </div>
+          </div>
+          <div>
+            <p class="perfume">${esc(p.perfume)}</p>
+            <p class="house">${esc(p.house)}${p.a ? ` · ${esc(p.a.year)}` : ""}</p>
+          </div>
+          <span class="status ${p.status}"><i class="dot ${p.status}"></i>${p.status === "said" ? "In their words" : "Reported"}</span>
+          <p class="how">${esc(p.how)}</p>
+          ${p.a ? `<dl class="notes">
+            <div class="note"><dt>Top</dt><dd>${esc(p.a.top)}</dd></div>
+            <div class="note"><dt>Heart</dt><dd>${esc(p.a.heart)}</dd></div>
+            <div class="note"><dt>Base</dt><dd>${esc(p.a.base)}</dd></div>
+          </dl>
+          <a class="more" href="index.html#${esc(p.a.family.toLowerCase())}">See it in the ${esc(p.a.family)} family →</a>` : ""}
+          <p class="source">Source: <a href="${esc(p.src[1])}" target="_blank" rel="noopener">${esc(p.src[0])} ↗</a></p>
+        </div>
+      </article>`;
+
+    const grid = document.getElementById("grid");
+    const filters = document.getElementById("filters");
+    const cats = ["All", ...new Set(people.map((p) => p.cat))];
+    let active = "All";
+
+    const render = () => {
+      const list = active === "All" ? people : people.filter((p) => p.cat === active);
+      grid.innerHTML = list.map(card).join("");
+    };
+    filters.innerHTML = cats.map((c) => {
+      const n = c === "All" ? people.length : people.filter((p) => p.cat === c).length;
+      return `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === active}">${esc(c)}<span>${n}</span></button>`;
+    }).join("");
+    filters.addEventListener("click", (e) => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      active = b.dataset.cat;
+      filters.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      render();
+    });
+
+    // Touch screens have no hover: tap a card to open its panel, tap elsewhere to close.
+    grid.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const c = e.target.closest(".card");
+      grid.querySelectorAll(".card.open").forEach((x) => x !== c && x.classList.remove("open"));
+      if (c && matchMedia("(hover: none)").matches) c.classList.toggle("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { grid.querySelectorAll(".card.open").forEach((x) => x.classList.remove("open")); document.activeElement?.blur(); }
+    });
+    render();
+  </script>
+</body>
+</html>
