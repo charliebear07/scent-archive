@@ -222,8 +222,9 @@
     <p class="footnote">
       Compiled from published roundups including Harper's Bazaar UK, Vogue, ELLE, Allure, Town &amp; Country and the New York Post.
       Celebrity favourites are hard to confirm and change over time; each card links to its source. Paid brand
-      ambassadors are left out unless the person has also named the scent as their own. Bottle photos appear where the
-      perfume is in our archive; the rest are drawn illustrations.
+      ambassadors are left out unless the person has also named the scent as their own. Bottle photos, years and notes
+      come from our archive, where every one of these perfumes is filed under its family; any bottle without a photo
+      is shown as a drawn illustration.
     </p>
   </main>
 
@@ -235,7 +236,7 @@
     // Archive bottles by name, so matching celebrities reuse the real photo and notes.
     const ARCHIVE = {};
     FAMILIES.forEach((f) => f.bottles.forEach(([name, house, year, img, top, heart, base]) => {
-      ARCHIVE[name] = { house, year, img, top, heart, base, family: f.name };
+      ARCHIVE[name + "|" + house] = { house, year, img, top, heart, base, family: f.name };
     }));
 
     // Drawn bottle for perfumes not in the archive: shape, liquid and cap vary by a hash of the name.
@@ -274,7 +275,7 @@
     }
 
     const people = CELEBRITIES.map(([person, cat, perfume, house, match, how, src, status]) => {
-      const a = match ? ARCHIVE[match] : null;
+      const a = match ? ARCHIVE[match + "|" + house] : null;
       return { person, cat, perfume, house, a, how, src: SOURCES[src], status };
     });
     document.getElementById("eyebrow").textContent = `Perfume Library · ${people.length} famous noses`;
@@ -303,7 +304,7 @@
           </div>
           <div>
             <p class="perfume">${esc(p.perfume)}</p>
-            <p class="house">${esc(p.house)}${p.a ? ` · ${esc(p.a.year)}` : ""}</p>
+            <p class="house">${esc(p.house)}${p.a && p.a.year !== "—" ? ` · ${esc(p.a.year)}` : ""}</p>
           </div>
           <span class="status ${p.status}"><i class="dot ${p.status}"></i>${p.status === "said" ? "In their words" : "Reported"}</span>
           <p class="how">${esc(p.how)}</p>

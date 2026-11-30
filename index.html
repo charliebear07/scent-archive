@@ -45,7 +45,35 @@
   }
   .nav-links a:hover { color: var(--ink); }
   .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
-  .family { scroll-margin-top: 48px; }
+  .family { scroll-margin-top: 112px; }
+
+  /* Category list: jumps to each family and tracks the one in view */
+  .toc {
+    position: sticky; top: 0; z-index: 10;
+    margin: -48px calc(-1 * var(--gutter)) -48px;
+    padding: 0 var(--gutter);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc ol {
+    list-style: none; display: flex; gap: 4px;
+    overflow-x: auto; scrollbar-width: none;
+    max-width: 1408px; margin: 0 auto;
+  }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc a {
+    display: flex; align-items: baseline; gap: 8px; white-space: nowrap;
+    padding: 18px 14px 16px; text-decoration: none; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color .2s, border-color .2s;
+  }
+  .toc a:first-child { padding-left: 0; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .toc .t-num { font-size: 10px; font-weight: 500; letter-spacing: .16em; color: var(--accent); }
+  .toc .t-name { font-family: var(--serif); font-size: 20px; font-style: italic; font-weight: 500; }
+  .toc .t-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--faint); }
   .nav + .page { padding-top: 80px; }
   .page {
     /* Distance from the content edge to the viewport edge; carousels bleed into it. */
@@ -255,6 +283,7 @@
         the <strong>heart</strong> lasts a few hours, and the <strong>base</strong> is what stays on skin by evening.
       </p>
     </header>
+    <nav class="toc" aria-label="Families"><ol id="toc"></ol></nav>
     <div id="families" style="display: contents"></div>
   </main>
 
@@ -277,7 +306,7 @@
         </div>
         <div class="name-block">
           <h3 class="name">${esc(name)}</h3>
-          <p class="meta">${esc(house)} · ${esc(year)}</p>
+          <p class="meta">${esc(house)}${year && year !== "—" ? ` · ${esc(year)}` : ""}</p>
         </div>
         <dl class="notes">
           <div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>
@@ -309,6 +338,29 @@
           ${f.bottles.map(card).join("")}
         </div>
       </section>`).join("");
+
+    // Category list
+    const toc = document.getElementById("toc");
+    toc.innerHTML = FAMILIES.map((f, i) => `
+      <li><a href="#${esc(f.name.toLowerCase())}">
+        <span class="t-num">${pad(i + 1)}</span><span class="t-name">${esc(f.name)}</span><span class="t-count">${f.bottles.length}</span>
+      </a></li>`).join("");
+    const tocLinks = [...toc.querySelectorAll("a")];
+    const markCurrent = (id) => tocLinks.forEach((a) => {
+      const on = a.getAttribute("href") === "#" + id;
+      a.setAttribute("aria-current", on);
+      // Keep the active item visible in the row on narrow screens without moving the page.
+      if (on && (a.offsetLeft < toc.scrollLeft || a.offsetLeft + a.offsetWidth > toc.scrollLeft + toc.clientWidth)) {
+        toc.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" });
+      }
+    });
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const first = [...document.querySelectorAll(".family")].find((s) => seen.get(s.id));
+      markCurrent(first ? first.id : null);
+    }, { rootMargin: "-120px 0px -55% 0px" });
+    document.querySelectorAll(".family").forEach((s) => io.observe(s));
 
     document.querySelectorAll(".family").forEach((sec) => {
       const track = sec.querySelector(".carousel");
