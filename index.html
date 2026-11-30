@@ -29,6 +29,24 @@
     font-synthesis: none;
   }
   body { overflow-x: clip; }
+
+  /* Site nav (shared with the celebrities page) */
+  .nav {
+    max-width: 1600px; margin: 0 auto; padding: 32px 96px 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; color: var(--ink); }
+  .brand em { font-weight: 500; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    text-decoration: none; color: var(--muted); padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .family { scroll-margin-top: 48px; }
+  .nav + .page { padding-top: 80px; }
   .page {
     /* Distance from the content edge to the viewport edge; carousels bleed into it. */
     --gutter: max(96px, calc(50vw - 704px));
@@ -188,6 +206,8 @@
 
   /* Responsive */
   @media (max-width: 1200px) {
+    .nav { padding: 24px 48px 0; }
+    .nav + .page { padding-top: 56px; }
     .page { padding: 80px 48px; gap: 72px; --gutter: 48px; --fade: 48px; }
     /* Stacked layout: the carousel spans the full window width, edge to edge. */
     .carousel { -webkit-mask-image: none; mask-image: none; }
@@ -199,6 +219,9 @@
     .controls { margin-top: 10px; }
   }
   @media (max-width: 640px) {
+    .nav { padding: 20px 20px 0; }
+    .nav-links { gap: 18px; }
+    .nav + .page { padding-top: 40px; }
     .page { padding: 56px 20px; gap: 56px; --gutter: 20px; --fade: 20px; }
     h1 { font-size: 60px; line-height: 60px; }
     .intro h2 { font-size: 44px; line-height: 46px; }
@@ -213,6 +236,14 @@
 </style>
 </head>
 <body>
+  <nav class="nav" aria-label="Site">
+    <a class="brand" href="index.html">The <em>scent</em> archive</a>
+    <ul class="nav-links">
+      <li><a href="index.html" aria-current="page">Families</a></li>
+      <li><a href="celebrities.html">Celebrities</a></li>
+    </ul>
+  </nav>
+
   <main class="page">
     <header class="header">
       <div class="header-title">
@@ -257,7 +288,7 @@
 
     const host = document.getElementById("families");
     host.innerHTML = FAMILIES.map((f, i) => `
-      <section class="family" aria-labelledby="fam-${i}">
+      <section class="family" id="${esc(f.name.toLowerCase())}" aria-labelledby="fam-${i}">
         <div class="intro">
           <span class="num">${pad(i + 1)}</span>
           <h2 id="fam-${i}">${esc(f.name)}</h2>
