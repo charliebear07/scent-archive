@@ -309,9 +309,9 @@
           <p class="meta">${esc(house)}${year && year !== "—" ? ` · ${esc(year)}` : ""}</p>
         </div>
         <dl class="notes">
-          <div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>
-          <div class="note"><dt>Heart</dt><dd>${esc(heart)}</dd></div>
-          <div class="note"><dt>Base</dt><dd>${esc(base)}</dd></div>
+          ${top && top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>` : ""}
+          ${heart && heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(heart)}</dd></div>` : ""}
+          ${base && base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(base)}</dd></div>` : ""}
         </dl>
       </article>`;
 

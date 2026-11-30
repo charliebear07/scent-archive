@@ -88,6 +88,8 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .dot.said { background: var(--accent); }
   .dot.reported { border: 1px solid var(--faint); }
+  .dot.ambassador { border: 1.5px solid var(--accent); }
+  .dot.own_brand { background: var(--faint); }
 
   /* Grid */
   .grid {
@@ -155,7 +157,7 @@
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
   }
-  .status.reported { color: var(--muted); }
+  .status.reported, .status.ambassador, .status.own_brand { color: var(--muted); }
   .notes { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
   .note { display: flex; gap: 10px; font-size: 12px; line-height: 18px; }
   .note dt { width: 40px; flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 18px; }
@@ -203,9 +205,11 @@
         <h1>Famous <em>noses</em></h1>
       </div>
       <p class="lede">
-        A hundred well-known people and the perfume on record as theirs. Hover a bottle to see the scent,
+        <span id="count-word">Well-known people</span> and the perfume on record as theirs. Hover a bottle to see the scent,
         how we know, and the source. <strong>In their words</strong> means they said it themselves;
         <strong>reported</strong> means it comes from press, biographers or the perfume house.
+        Where nothing else is on record, we show the scent a star is <strong>the face of</strong> or sells under
+        <strong>their own name</strong>, and say so.
       </p>
     </header>
 
@@ -214,6 +218,8 @@
       <div class="legend" aria-hidden="true">
         <span><i class="dot said"></i>In their words</span>
         <span><i class="dot reported"></i>Reported</span>
+        <span><i class="dot ambassador"></i>Face of the brand</span>
+        <span><i class="dot own_brand"></i>Own brand</span>
       </div>
     </div>
 
@@ -221,8 +227,8 @@
 
     <p class="footnote">
       Compiled from published roundups including Harper's Bazaar UK, Vogue, ELLE, Allure, Town &amp; Country and the New York Post.
-      Celebrity favourites are hard to confirm and change over time; each card links to its source. Paid brand
-      ambassadors are left out unless the person has also named the scent as their own. Bottle photos, years and notes
+      Celebrity favourites are hard to confirm and change over time; each card links to its source. A paid
+      ambassadorship or own-brand scent is only shown when we found no personal favourite, and is labelled as such. Bottle photos, years and notes
       come from our archive, where every one of these perfumes is filed under its family; any bottle without a photo
       is shown as a drawn illustration.
     </p>
@@ -231,6 +237,7 @@
   <script src="data.js"></script>
   <script src="celebrities-data.js"></script>
   <script>
+    const STATUS = { said: "In their words", reported: "Reported", ambassador: "Face of the brand", own_brand: "Own brand" };
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
     // Archive bottles by name, so matching celebrities reuse the real photo and notes.
@@ -276,9 +283,11 @@
 
     const people = CELEBRITIES.map(([person, cat, perfume, house, match, how, src, status]) => {
       const a = match ? ARCHIVE[match + "|" + house] : null;
-      return { person, cat, perfume, house, a, how, src: SOURCES[src], status };
+      // src is a key into SOURCES, or an inline [publication, url] pair for one-off articles.
+      return { person, cat, perfume, house, a, how, src: Array.isArray(src) ? src : SOURCES[src], status };
     });
     document.getElementById("eyebrow").textContent = `Perfume Library · ${people.length} famous noses`;
+    document.getElementById("count-word").textContent = `${people.length} well-known people`;
 
     const art = (p, cls = "") => p.a
       ? `<img src="images/${p.a.img}.jpg" alt="${esc(p.perfume)} by ${esc(p.house)}" loading="lazy">`
@@ -290,7 +299,7 @@
         <div class="who">
           <div class="who-row">
             <h2 class="person">${esc(p.person)}</h2>
-            <i class="dot ${p.status} badge" title="${p.status === "said" ? "In their words" : "Reported"}"></i>
+            <i class="dot ${p.status} badge" title="${STATUS[p.status]}"></i>
           </div>
           <span class="cat">${esc(p.cat)}</span>
         </div>
@@ -306,12 +315,12 @@
             <p class="perfume">${esc(p.perfume)}</p>
             <p class="house">${esc(p.house)}${p.a && p.a.year !== "—" ? ` · ${esc(p.a.year)}` : ""}</p>
           </div>
-          <span class="status ${p.status}"><i class="dot ${p.status}"></i>${p.status === "said" ? "In their words" : "Reported"}</span>
+          <span class="status ${p.status}"><i class="dot ${p.status}"></i>${STATUS[p.status]}</span>
           <p class="how">${esc(p.how)}</p>
           ${p.a ? `<dl class="notes">
-            <div class="note"><dt>Top</dt><dd>${esc(p.a.top)}</dd></div>
-            <div class="note"><dt>Heart</dt><dd>${esc(p.a.heart)}</dd></div>
-            <div class="note"><dt>Base</dt><dd>${esc(p.a.base)}</dd></div>
+            ${p.a.top && p.a.top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(p.a.top)}</dd></div>` : ""}
+            ${p.a.heart && p.a.heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(p.a.heart)}</dd></div>` : ""}
+            ${p.a.base && p.a.base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(p.a.base)}</dd></div>` : ""}
           </dl>
           <a class="more" href="index.html#${esc(p.a.family.toLowerCase())}">See it in the ${esc(p.a.family)} family →</a>` : ""}
           <p class="source">Source: <a href="${esc(p.src[1])}" target="_blank" rel="noopener">${esc(p.src[0])} ↗</a></p>
