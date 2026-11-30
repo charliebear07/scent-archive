@@ -71,7 +71,23 @@
 
   /* Filters */
   .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .filter-rows { display: flex; flex-direction: column; gap: 12px; }
+  .filter-row { display: flex; align-items: center; gap: 16px; }
+  .filter-label {
+    width: 112px; flex-shrink: 0; white-space: nowrap;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip:disabled { opacity: .35; cursor: default; }
+  .chip:disabled:hover { color: var(--muted); border-color: var(--rule); }
+  .toolbar { align-items: flex-end; }
+  .fam {
+    font-family: var(--serif); font-size: 17px; line-height: 20px; font-style: italic; font-weight: 500;
+    color: var(--accent); text-decoration: none;
+  }
+  .fam::before { content: ""; display: inline-block; width: 14px; height: 1px; background: currentColor; vertical-align: middle; margin-right: 8px; opacity: .6; }
+  .empty { grid-column: 1 / -1; color: var(--muted); font-size: 15px; padding: 48px 0; }
+  .empty button { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--accent); cursor: pointer; padding: 0; }
   .chip {
     font: 500 12px/16px var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--muted); background: transparent;
@@ -181,6 +197,8 @@
     .page { padding: 40px 20px 64px; gap: 40px; }
     h1 { font-size: 60px; line-height: 60px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
+    .filter-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .fam { font-size: 15px; }
     .stage { height: 200px; }
     .stage img, .stage svg { height: 160px; width: 130px; }
     .person { font-size: 21px; line-height: 23px; }
@@ -214,7 +232,16 @@
     </header>
 
     <div class="toolbar">
-      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="filter-rows">
+        <div class="filter-row">
+          <span class="filter-label" id="lbl-group">Group</span>
+          <div class="filters" id="filters" role="group" aria-labelledby="lbl-group"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label" id="lbl-family">Scent family</span>
+          <div class="filters" id="fam-filters" role="group" aria-labelledby="lbl-family"></div>
+        </div>
+      </div>
       <div class="legend" aria-hidden="true">
         <span><i class="dot said"></i>In their words</span>
         <span><i class="dot reported"></i>Reported</span>
@@ -284,7 +311,7 @@
     const people = CELEBRITIES.map(([person, cat, perfume, house, match, how, src, status]) => {
       const a = match ? ARCHIVE[match + "|" + house] : null;
       // src is a key into SOURCES, or an inline [publication, url] pair for one-off articles.
-      return { person, cat, perfume, house, a, how, src: Array.isArray(src) ? src : SOURCES[src], status };
+      return { person, cat, perfume, house, a, fam: a ? a.family : null, how, src: Array.isArray(src) ? src : SOURCES[src], status };
     });
     document.getElementById("eyebrow").textContent = `Perfume Library · ${people.length} famous noses`;
     document.getElementById("count-word").textContent = `${people.length} well-known people`;
@@ -302,6 +329,7 @@
             <i class="dot ${p.status} badge" title="${STATUS[p.status]}"></i>
           </div>
           <span class="cat">${esc(p.cat)}</span>
+          ${p.fam ? `<span class="fam">${esc(p.fam)}</span>` : ""}
         </div>
         <div class="info">
           <div class="info-head">
@@ -309,6 +337,7 @@
             <div>
               <p class="person">${esc(p.person)}</p>
               <span class="cat">${esc(p.cat)}</span>
+              ${p.fam ? `<a class="fam" href="index.html#${esc(p.fam.toLowerCase())}">${esc(p.fam)}</a>` : ""}
             </div>
           </div>
           <div>
@@ -328,24 +357,31 @@
       </article>`;
 
     const grid = document.getElementById("grid");
-    const filters = document.getElementById("filters");
-    const cats = ["All", ...new Set(people.map((p) => p.cat))];
-    let active = "All";
+    const groupBox = document.getElementById("filters");
+    const famBox = document.getElementById("fam-filters");
+    const GROUPS = ["All", ...new Set(people.map((p) => p.cat))];
+    // Scent families in the same order as the families page.
+    const FAMS = ["All", ...FAMILIES.map((f) => f.name).filter((n) => people.some((p) => p.fam === n))];
+    let group = "All", fam = "All";
 
-    const render = () => {
-      const list = active === "All" ? people : people.filter((p) => p.cat === active);
-      grid.innerHTML = list.map(card).join("");
+    const matches = (p, g, f) => (g === "All" || p.cat === g) && (f === "All" || p.fam === f);
+    const chips = (box, values, current, count) => {
+      box.innerHTML = values.map((v) => {
+        const n = count(v);
+        return `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${v === current}" ${n === 0 && v !== current ? "disabled" : ""}>${esc(v)}<span>${n}</span></button>`;
+      }).join("");
     };
-    filters.innerHTML = cats.map((c) => {
-      const n = c === "All" ? people.length : people.filter((p) => p.cat === c).length;
-      return `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === active}">${esc(c)}<span>${n}</span></button>`;
-    }).join("");
-    filters.addEventListener("click", (e) => {
-      const b = e.target.closest(".chip"); if (!b) return;
-      active = b.dataset.cat;
-      filters.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      render();
-    });
+    const render = () => {
+      // Each row's counts reflect the other row's choice, so you can see what a combination holds.
+      chips(groupBox, GROUPS, group, (g) => people.filter((p) => matches(p, g, fam)).length);
+      chips(famBox, FAMS, fam, (f) => people.filter((p) => matches(p, group, f)).length);
+      const list = people.filter((p) => matches(p, group, fam));
+      grid.innerHTML = list.length ? list.map(card).join("")
+        : `<p class="empty">No one in ${esc(group)} wears a ${esc(fam)} scent. <button type="button" id="reset">Show everyone</button></p>`;
+    };
+    groupBox.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && !b.disabled) { group = b.dataset.v; render(); } });
+    famBox.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && !b.disabled) { fam = b.dataset.v; render(); } });
+    grid.addEventListener("click", (e) => { if (e.target.id === "reset") { group = fam = "All"; render(); } });
 
     // Touch screens have no hover: tap a card to open its panel, tap elsewhere to close.
     grid.addEventListener("click", (e) => {
