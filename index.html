@@ -3,271 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Scent Archive — Perfume Library</title>
+<title>Note Finder — The Scent Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #ECE8E1;
+    --paper: #F6F3EE;
     --ink: #1C1B19;
     --muted: #6E6A63;
     --rule: #D6D1C8;
     --faint: #B5AFA5;
     --accent: #3F7A6C;
+    --accent-soft: #DCE6E1;
     --serif: "Cormorant Garamond", Georgia, serif;
     --sans: "Inter", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--bg); }
+  html, body { background: var(--bg); }
   body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-synthesis: none;
+    color: var(--ink); font-family: var(--sans);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-synthesis: none;
   }
-  body { overflow-x: clip; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
 
-  /* Site nav (shared with the celebrities page) */
-  .nav {
-    max-width: 1600px; margin: 0 auto; padding: 32px 96px 0;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; color: var(--ink); }
+  /* Site nav (shared) */
+  .nav { max-width: 1600px; margin: 0 auto; padding: 32px 96px 0; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; }
   .brand em { font-weight: 500; }
   .nav-links { display: flex; gap: 28px; list-style: none; }
   .nav-links a {
     font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
-    text-decoration: none; color: var(--muted); padding-bottom: 4px;
-    border-bottom: 1px solid transparent;
+    text-decoration: none; color: var(--muted); padding-bottom: 4px; border-bottom: 1px solid transparent;
   }
   .nav-links a:hover { color: var(--ink); }
   .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
-  .family { scroll-margin-top: 112px; }
 
-  /* Category list: jumps to each family and tracks the one in view */
-  .toc {
-    position: sticky; top: 0; z-index: 10;
-    margin: -48px calc(-1 * var(--gutter)) -48px;
-    padding: 0 var(--gutter);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
-  }
-  .toc ol {
-    list-style: none; display: flex; gap: 4px;
-    overflow-x: auto; scrollbar-width: none;
-    max-width: 1408px; margin: 0 auto;
-  }
-  .toc ol::-webkit-scrollbar { display: none; }
-  .toc a {
-    display: flex; align-items: baseline; gap: 8px; white-space: nowrap;
-    padding: 18px 14px 16px; text-decoration: none; color: var(--muted);
-    border-bottom: 2px solid transparent; margin-bottom: -1px;
-    transition: color .2s, border-color .2s;
-  }
-  .toc a:first-child { padding-left: 0; }
-  .toc a:hover { color: var(--ink); }
-  .toc a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-  .toc .t-num { font-size: 10px; font-weight: 500; letter-spacing: .16em; color: var(--accent); }
-  .toc .t-name { font-family: var(--serif); font-size: 20px; font-style: italic; font-weight: 500; }
-  .toc .t-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--faint); }
-  .nav + .page { padding-top: 80px; }
-  .page {
-    /* Distance from the content edge to the viewport edge; carousels bleed into it. */
-    --gutter: max(96px, calc(50vw - 704px));
-    --fade: 48px;
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 112px 96px;
-    display: flex;
-    flex-direction: column;
-    gap: 96px;
-  }
+  .page { max-width: 1600px; margin: 0 auto; padding: 80px 96px 112px; display: flex; flex-direction: column; gap: 56px; }
 
   /* Header */
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 48px;
-    padding-bottom: 48px;
-    border-bottom: 1px solid var(--rule);
-  }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; }
   .header-title { display: flex; flex-direction: column; gap: 16px; }
-  .eyebrow {
-    color: var(--accent);
-    font-size: 11px; line-height: 14px; font-weight: 500;
-    letter-spacing: 0.16em; text-transform: uppercase;
-  }
-  h1 {
-    font-family: var(--serif);
-    font-size: 96px; line-height: 92px; font-weight: 500;
-    letter-spacing: -0.02em;
-  }
+  .eyebrow { color: var(--accent); font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  h1 { font-family: var(--serif); font-size: 104px; line-height: 96px; font-weight: 500; letter-spacing: -0.02em; }
   h1 em { font-style: italic; }
-  .lede {
-    flex-shrink: 0; width: 420px;
-    color: var(--muted); font-size: 15px; line-height: 24px;
-  }
+  .lede { flex-shrink: 0; width: 420px; color: var(--muted); font-size: 15px; line-height: 24px; }
   .lede strong { color: var(--ink); font-weight: 500; }
 
-  /* Family section */
-  .family {
-    display: flex;
-    gap: 48px;
-    padding-bottom: 96px;
+  /* Quick starts */
+  .starts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--rule); }
+  .starts-label { font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
+  .start {
+    background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    font-family: var(--serif); font-size: 18px; font-style: italic; font-weight: 500; transition: border-color .2s, background .2s;
+  }
+  .start:hover { border-color: var(--accent); background: var(--paper); }
+  .start small { font-family: var(--sans); font-style: normal; font-size: 11px; color: var(--muted); margin-left: 8px; letter-spacing: .02em; }
+
+  /* Pyramid */
+  .pyramid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .tier { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--rule); min-width: 0; }
+  .tier:first-child { padding-left: 0; }
+  .tier:last-child { border-right: 0; padding-right: 0; }
+  .tier-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .tier-name { display: flex; align-items: baseline; gap: 12px; }
+  .tier-num { color: var(--accent); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; }
+  .tier h2 { font-family: var(--serif); font-size: 44px; line-height: 44px; font-style: italic; font-weight: 500; }
+  .tier-when { color: var(--muted); font-size: 12px; text-align: right; }
+  .tier-icon { width: 46px; height: 28px; flex-shrink: 0; }
+
+  .search {
+    width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 0;
+    padding: 12px 14px 12px 38px; font: 14px/20px var(--sans); color: var(--ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236E6A63' stroke-width='1.5'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 13px 50%;
+  }
+  .search::placeholder { color: var(--faint); }
+  .search:focus { outline: none; border-color: var(--accent); background-color: #fff; }
+
+  .picked { display: flex; flex-wrap: wrap; gap: 8px; min-height: 0; }
+  .picked:empty { display: none; }
+  .notes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .note-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid var(--rule); border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; line-height: 18px; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .note-chip:hover { border-color: var(--faint); background: var(--paper); }
+  .note-chip .n { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .note-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .note-chip.on .n { color: var(--faint); }
+  .note-chip.on::after { content: "×"; font-size: 14px; line-height: 1; margin-left: 2px; opacity: .7; }
+  .note-chip:focus-visible, .start:focus-visible, .linkish:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .more-notes { background: none; border: 0; color: var(--accent); font-size: 12px; font-weight: 500; cursor: pointer; padding: 6px 4px; }
+  .none { color: var(--faint); font-size: 13px; padding: 6px 0; }
+
+  /* Results bar */
+  .resultbar {
+    position: sticky; top: 0; z-index: 10;
+    margin: 0 -96px; padding: 16px 96px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
   }
-  .family:last-child { padding-bottom: 0; border-bottom: 0; }
-  .intro {
-    width: 320px; flex-shrink: 0;
-    display: flex; flex-direction: column; gap: 14px;
-  }
-  .num {
-    color: var(--accent);
-    font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.16em;
-  }
-  .intro h2 {
-    font-family: var(--serif);
-    font-size: 56px; line-height: 56px; font-style: italic; font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .blurb { color: var(--muted); font-size: 14px; line-height: 22px; }
-  .spacer { flex-grow: 1; min-height: 24px; }
-  .controls { display: flex; flex-direction: column; gap: 20px; }
-  .progress-row { display: flex; align-items: center; gap: 16px; }
-  .count {
-    width: 56px; flex-shrink: 0;
-    font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.12em;
-    font-variant-numeric: tabular-nums;
-  }
-  .track-bar { position: relative; width: 200px; height: 2px; background: var(--rule); flex-shrink: 0; }
-  .track-fill {
-    position: absolute; left: 0; top: 0; height: 2px; background: var(--accent);
-    transition: width .35s ease;
-  }
-  .buttons { display: flex; gap: 12px; }
-  .btn {
-    width: 48px; height: 48px; border-radius: 24px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--ink);
-    background: var(--ink); color: var(--bg);
-    cursor: pointer;
-    transition: background .2s, border-color .2s, color .2s, transform .15s;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .btn:disabled {
-    background: transparent; border-color: var(--rule); color: var(--faint);
-    cursor: default; transform: none;
-  }
-  .btn svg { display: block; }
+  .summary { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .count { font-family: var(--serif); font-size: 32px; line-height: 34px; font-weight: 600; }
+  .count em { font-weight: 500; }
+  .sel-line { color: var(--muted); font-size: 13px; }
+  .sel-line b { color: var(--ink); font-weight: 500; }
+  .controls { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--muted); }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .toggle input { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: var(--rule); position: relative; cursor: pointer; transition: background .2s; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .toggle input:checked { background: var(--accent); }
+  .toggle input:checked::after { transform: translateX(14px); }
+  .toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .linkish { background: none; border: 0; border-bottom: 1px solid var(--faint); color: var(--ink); cursor: pointer; padding: 0; font-size: 13px; }
+  .linkish:hover { border-bottom-color: var(--accent); }
 
-  /* Carousel */
-  .carousel {
-    flex: 1 1 auto; min-width: 0;
-    display: flex; gap: 32px;
-    overflow-x: auto;
-    /* Run off the right edge of the window, and fade out softly on the left as cards scroll past the intro. */
-    margin-right: calc(-1 * var(--gutter));
-    padding-right: var(--gutter);
-    margin-left: calc(-1 * var(--fade));
-    padding-left: var(--fade);
-    scroll-padding-left: var(--fade);
-    /* The mask isolates this layer, so the photos' multiply blend needs a background inside it. */
-    background: var(--bg);
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade));
-            mask-image: linear-gradient(to right, transparent 0, #000 var(--fade));
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .carousel::-webkit-scrollbar { display: none; }
-  .card {
-    width: 300px; flex-shrink: 0;
-    display: flex; flex-direction: column; gap: 14px;
-    scroll-snap-align: start;
-  }
-  .bottle {
-    width: 300px; height: 320px; padding-top: 12px;
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .bottle img {
-    width: 204px; height: 272px; object-fit: contain;
-    mix-blend-mode: multiply;
-    transition: transform .4s ease;
-  }
-  .card:hover .bottle img { transform: translateY(-6px); }
-  .shadow {
-    width: 150px; height: 14px; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(28,27,25,.28), rgba(28,27,25,0));
-    transition: transform .4s ease, opacity .4s ease;
-  }
-  .card:hover .shadow { transform: scaleX(.88); opacity: .75; }
-  .name-block { display: flex; flex-direction: column; gap: 4px; }
-  .name {
-    font-family: var(--serif);
-    font-size: 28px; line-height: 30px; font-weight: 600;
-  }
-  .meta {
-    color: var(--muted);
-    font-size: 11px; line-height: 14px; font-weight: 500;
-    letter-spacing: 0.12em; text-transform: uppercase;
-  }
-  .notes {
-    border-top: 1px solid var(--rule);
-    padding-top: 12px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .note { display: flex; gap: 12px; }
-  .note dt {
-    width: 44px; flex-shrink: 0;
-    color: var(--accent);
-    font-size: 11px; line-height: 20px; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase;
-  }
-  .note dd { font-size: 13px; line-height: 20px; }
+  /* Results */
+  .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 48px 40px; }
+  .r-card { display: grid; grid-template-columns: 112px 1fr; gap: 20px; align-items: start; }
+  .r-bottle { width: 112px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .r-bottle img { width: 104px; height: 136px; object-fit: contain; mix-blend-mode: multiply; }
+  .r-bottle .shadow { width: 80px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(28,27,25,.24), rgba(28,27,25,0)); }
+  .r-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .r-match { display: flex; align-items: center; gap: 10px; }
+  .meter { flex: 0 0 72px; height: 3px; background: var(--rule); position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .r-match span { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .r-name { font-family: var(--serif); font-size: 26px; line-height: 28px; font-weight: 600; }
+  .r-meta { color: var(--muted); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+  .r-meta a { color: var(--accent); text-decoration: none; }
+  .r-meta a:hover { text-decoration: underline; }
+  .r-notes { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule); padding-top: 10px; }
+  .r-note { display: flex; gap: 10px; font-size: 13px; line-height: 20px; }
+  .r-note dt { width: 42px; flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 20px; }
+  mark { background: var(--accent-soft); color: var(--ink); padding: 0 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  mark.elsewhere { background: transparent; border-bottom: 1px dashed var(--accent); padding: 0; border-radius: 0; }
+  .worn { font-size: 12px; color: var(--muted); }
+  .worn a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .worn a:hover { border-bottom-color: var(--accent); }
 
-  /* Responsive */
+  .placeholder { padding: 24px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .placeholder p { font-family: var(--serif); font-size: 34px; line-height: 40px; font-weight: 500; }
+  .placeholder p em { color: var(--accent); }
+  .placeholder ol { list-style: none; display: flex; flex-direction: column; gap: 14px; color: var(--muted); font-size: 14px; line-height: 22px; counter-reset: s; }
+  .placeholder li { display: flex; gap: 14px; counter-increment: s; }
+  .placeholder li::before { content: "0" counter(s); color: var(--accent); font-size: 11px; font-weight: 500; letter-spacing: .16em; padding-top: 3px; }
+  .placeholder li b { color: var(--ink); font-weight: 500; }
+  .show-more { justify-self: start; grid-column: 1 / -1; }
+  .legend-line { color: var(--muted); font-size: 12px; display: flex; gap: 18px; flex-wrap: wrap; }
+
   @media (max-width: 1200px) {
     .nav { padding: 24px 48px 0; }
-    .nav + .page { padding-top: 56px; }
-    .page { padding: 80px 48px; gap: 72px; --gutter: 48px; --fade: 48px; }
-    /* Stacked layout: the carousel spans the full window width, edge to edge. */
-    .carousel { -webkit-mask-image: none; mask-image: none; }
+    .page { padding: 56px 48px 80px; gap: 44px; }
+    .resultbar { margin: 0 -48px; padding: 14px 48px; }
     .header { flex-direction: column; align-items: flex-start; }
-    .lede { width: auto; max-width: 520px; }
-    .family { flex-direction: column; gap: 32px; padding-bottom: 72px; }
-    .intro { width: auto; max-width: 560px; }
-    .spacer { display: none; }
-    .controls { margin-top: 10px; }
+    .lede { width: auto; max-width: 560px; }
+    h1 { font-size: 80px; line-height: 78px; }
+    .pyramid { grid-template-columns: 1fr; }
+    .tier, .tier:first-child, .tier:last-child { padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .tier:last-child { border-bottom: 0; }
+    .placeholder { grid-template-columns: 1fr; gap: 24px; }
   }
   @media (max-width: 640px) {
-    .nav { padding: 20px 20px 0; }
-    .nav-links { gap: 18px; }
-    .nav + .page { padding-top: 40px; }
-    .page { padding: 56px 20px; gap: 56px; --gutter: 20px; --fade: 20px; }
-    h1 { font-size: 60px; line-height: 60px; }
-    .intro h2 { font-size: 44px; line-height: 46px; }
-    .card { width: 260px; }
-    .bottle { width: 260px; }
-    .carousel { gap: 24px; }
+    .nav { padding: 20px 20px 0; flex-wrap: wrap; gap: 12px; }
+    .nav-links { gap: 16px; }
+    .page { padding: 40px 20px 64px; gap: 36px; }
+    .resultbar { margin: 0 -20px; padding: 12px 20px; }
+    h1 { font-size: 56px; line-height: 56px; }
+    .tier h2 { font-size: 36px; line-height: 38px; }
+    .results { grid-template-columns: 1fr; gap: 36px; }
+    .r-card { grid-template-columns: 88px 1fr; gap: 16px; }
+    .r-bottle { width: 88px; height: 120px; }
+    .r-bottle img { width: 82px; height: 108px; }
+    .placeholder p { font-size: 26px; line-height: 32px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .carousel { scroll-behavior: auto; }
-    * { transition: none !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
   <nav class="nav" aria-label="Site">
     <a class="brand" href="index.html">The <em>scent</em> archive</a>
     <ul class="nav-links">
-      <li><a href="index.html" aria-current="page">Families</a></li>
+      <li><a href="index.html" aria-current="page">Note finder</a></li>
+      <li><a href="families.html">Families</a></li>
       <li><a href="celebrities.html">Celebrities</a></li>
     </ul>
   </nav>
@@ -275,136 +199,295 @@
   <main class="page">
     <header class="header">
       <div class="header-title">
-        <p class="eyebrow" id="eyebrow">Perfume Library</p>
-        <h1>The <em>scent</em> archive</h1>
+        <p class="eyebrow" id="eyebrow">Perfume Library · Note finder</p>
+        <h1>Find it by <em>its notes</em></h1>
       </div>
       <p class="lede">
-        Every perfume is a pyramid. <strong>Top notes</strong> greet you in the first minutes,
+        Remember a scent but not its name? Pick what you noticed. <strong>Top notes</strong> are the first few minutes,
         the <strong>heart</strong> lasts a few hours, and the <strong>base</strong> is what stays on skin by evening.
+        We'll rank every bottle in the archive by how well it matches.
       </p>
     </header>
-    <nav class="toc" aria-label="Families"><ol id="toc"></ol></nav>
-    <div id="families" style="display: contents"></div>
+
+    <div class="starts" id="starts">
+      <span class="starts-label">Or start from</span>
+    </div>
+
+    <section class="pyramid" aria-label="Choose notes">
+      <div class="tier" data-tier="top">
+        <div class="tier-head">
+          <div class="tier-name"><span class="tier-num">01</span><h2>Top</h2></div>
+          <span class="tier-when">First few minutes</span>
+        </div>
+        <input class="search" type="search" placeholder="Search top notes" aria-label="Search top notes" autocomplete="off">
+        <div class="picked" aria-label="Chosen top notes"></div>
+        <div class="notes" aria-label="Top notes"></div>
+      </div>
+      <div class="tier" data-tier="heart">
+        <div class="tier-head">
+          <div class="tier-name"><span class="tier-num">02</span><h2>Heart</h2></div>
+          <span class="tier-when">A few hours</span>
+        </div>
+        <input class="search" type="search" placeholder="Search heart notes" aria-label="Search heart notes" autocomplete="off">
+        <div class="picked" aria-label="Chosen heart notes"></div>
+        <div class="notes" aria-label="Heart notes"></div>
+      </div>
+      <div class="tier" data-tier="base">
+        <div class="tier-head">
+          <div class="tier-name"><span class="tier-num">03</span><h2>Base</h2></div>
+          <span class="tier-when">By evening</span>
+        </div>
+        <input class="search" type="search" placeholder="Search base notes" aria-label="Search base notes" autocomplete="off">
+        <div class="picked" aria-label="Chosen base notes"></div>
+        <div class="notes" aria-label="Base notes"></div>
+      </div>
+    </section>
+
+    <div class="resultbar" id="resultbar">
+      <div class="summary" aria-live="polite">
+        <span class="count" id="count"></span>
+        <span class="sel-line" id="sel-line"></span>
+      </div>
+      <div class="controls">
+        <label class="toggle" title="Count a note even if it sits in a different layer of the perfume">
+          <input type="checkbox" id="any-layer"> Match notes in any layer
+        </label>
+        <button class="linkish" type="button" id="clear">Clear all</button>
+      </div>
+    </div>
+
+    <section class="results" id="results" aria-label="Matching perfumes"></section>
   </main>
 
   <script src="data.js"></script>
+  <script src="celebrities-data.js"></script>
   <script>
-    const pad = (n) => String(n).padStart(2, "0");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const chevL = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8L10 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const chevR = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3L11 8L6 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const TIERS = ["top", "heart", "base"];
+    const TIER_LABEL = { top: "Top", heart: "Heart", base: "Base" };
 
-    const total = FAMILIES.reduce((n, f) => n + f.bottles.length, 0);
-    document.getElementById("eyebrow").textContent =
-      `Perfume Library · ${FAMILIES.length} families · ${total} bottles`;
+    // ---- Note names: group spellings and origins so "Calabrian bergamot" counts as Bergamot ----
+    const ORIGINS = /\b(calabrian|sicilian|italian|amalfi|indian|bulgarian|turkish|moroccan|egyptian|haitian|madagascar|tahitian|australian|virginia|virginian|ceylon|mexican|french|english|chinese|egyptian|bourbon|may|damask|centifolia|absolute|absolu|accord|essence|oil|leaf|leaves)\b/g;
+    const ALIASES = {
+      "mandarin orange": "mandarin", "tangerine": "mandarin", "citruses": "citrus", "citrus notes": "citrus",
+      "cedarwood": "cedar", "virginia cedar": "cedar", "atlas cedar": "cedar",
+      "tonka": "tonka bean", "oak moss": "oakmoss", "moss": "oakmoss",
+      "orris": "iris", "orris root": "iris", "iris flower": "iris",
+      "cloves": "clove", "spicy notes": "spices", "spice": "spices",
+      "woody notes": "woods", "woodsy notes": "woods", "white woods": "woods", "dry woods": "woods", "woody": "woods", "wood": "woods",
+      "green leaves": "green notes", "green": "green notes",
+      "sea water": "sea notes", "water notes": "sea notes", "aquatic notes": "sea notes", "marine notes": "sea notes", "sea": "sea notes",
+      "white musk": "musk", "musks": "musk", "black amber": "amber", "light amber": "amber",
+      "vanilla bean": "vanilla", "vanilla orchid": "vanilla",
+      "jasmine sambac": "jasmine", "water jasmine": "jasmine", "jasmin": "jasmine",
+      "lily of the valley": "lily-of-the-valley", "lily-of-the-valley": "lily-of-the-valley",
+      "black pepper": "pepper", "agarwood (oud)": "oud", "agarwood": "oud",
+      "ambrette (musk mallow)": "ambrette", "rhuburb": "rhubarb", "myhh": "myrrh", "myrhh": "myrrh",
+      "ylang ylang": "ylang-ylang", "coton candy": "cotton candy", "black currant": "blackcurrant",
+      "cassis": "blackcurrant", "black currant leaf": "blackcurrant", "olibanum": "incense", "frankincense": "incense",
+      "orange flower": "orange blossom", "neroli oil": "neroli", "sandalwood oil": "sandalwood",
+      "leathery notes": "leather", "suede": "suede", "tobacco leaf": "tobacco", "fig leaf": "fig", "fig tree": "fig",
+    };
+    const canon = (raw) => {
+      let s = raw.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+      if (ALIASES[s]) return ALIASES[s];
+      const stripped = s.replace(ORIGINS, "").replace(/\s+/g, " ").trim();
+      if (stripped && stripped !== s) s = ALIASES[stripped] || stripped;
+      return ALIASES[s] || s;
+    };
+    const title = (s) => s.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
-    const card = ([name, house, year, img, top, heart, base]) => `
-      <article class="card">
-        <div class="bottle">
-          <img src="images/${img}.jpg" alt="${esc(name)} by ${esc(house)}" loading="lazy" width="204" height="272">
-          <div class="shadow"></div>
-        </div>
-        <div class="name-block">
-          <h3 class="name">${esc(name)}</h3>
-          <p class="meta">${esc(house)}${year && year !== "—" ? ` · ${esc(year)}` : ""}</p>
-        </div>
-        <dl class="notes">
-          ${top && top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>` : ""}
-          ${heart && heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(heart)}</dd></div>` : ""}
-          ${base && base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(base)}</dd></div>` : ""}
-        </dl>
-      </article>`;
-
-    const host = document.getElementById("families");
-    host.innerHTML = FAMILIES.map((f, i) => `
-      <section class="family" id="${esc(f.name.toLowerCase())}" aria-labelledby="fam-${i}">
-        <div class="intro">
-          <span class="num">${pad(i + 1)}</span>
-          <h2 id="fam-${i}">${esc(f.name)}</h2>
-          <p class="blurb">${esc(f.blurb)}</p>
-          <div class="spacer"></div>
-          <div class="controls">
-            <div class="progress-row">
-              <span class="count" aria-live="polite">01 / ${pad(f.bottles.length)}</span>
-              <div class="track-bar"><div class="track-fill"></div></div>
-            </div>
-            <div class="buttons">
-              <button class="btn prev" type="button" aria-label="Previous ${esc(f.name)} perfume">${chevL}</button>
-              <button class="btn next" type="button" aria-label="Next ${esc(f.name)} perfume">${chevR}</button>
-            </div>
-          </div>
-        </div>
-        <div class="carousel" tabindex="0" aria-label="${esc(f.name)} perfumes">
-          ${f.bottles.map(card).join("")}
-        </div>
-      </section>`).join("");
-
-    // Category list
-    const toc = document.getElementById("toc");
-    toc.innerHTML = FAMILIES.map((f, i) => `
-      <li><a href="#${esc(f.name.toLowerCase())}">
-        <span class="t-num">${pad(i + 1)}</span><span class="t-name">${esc(f.name)}</span><span class="t-count">${f.bottles.length}</span>
-      </a></li>`).join("");
-    const tocLinks = [...toc.querySelectorAll("a")];
-    const markCurrent = (id) => tocLinks.forEach((a) => {
-      const on = a.getAttribute("href") === "#" + id;
-      a.setAttribute("aria-current", on);
-      // Keep the active item visible in the row on narrow screens without moving the page.
-      if (on && (a.offsetLeft < toc.scrollLeft || a.offsetLeft + a.offsetWidth > toc.scrollLeft + toc.clientWidth)) {
-        toc.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" });
-      }
+    // ---- Build the catalogue ----
+    const wornBy = {};
+    CELEBRITIES.forEach(([person, , , house, match]) => {
+      if (match) (wornBy[match + "|" + house] = wornBy[match + "|" + house] || []).push(person);
     });
-    const seen = new Map();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
-      const first = [...document.querySelectorAll(".family")].find((s) => seen.get(s.id));
-      markCurrent(first ? first.id : null);
-    }, { rootMargin: "-120px 0px -55% 0px" });
-    document.querySelectorAll(".family").forEach((s) => io.observe(s));
-
-    document.querySelectorAll(".family").forEach((sec) => {
-      const track = sec.querySelector(".carousel");
-      const cards = [...track.children];
-      const prev = sec.querySelector(".prev");
-      const next = sec.querySelector(".next");
-      const count = sec.querySelector(".count");
-      const fill = sec.querySelector(".track-fill");
-      const n = cards.length;
-
-      const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-      const index = () => Math.round(track.scrollLeft / step());
-
-      const update = () => {
-        const max = track.scrollWidth - track.clientWidth;
-        const atEnd = track.scrollLeft >= max - 2;
-        const i = atEnd ? n - 1 : Math.min(index(), n - 1);
-        count.textContent = `${pad(i + 1)} / ${pad(n)}`;
-        fill.style.width = `${Math.min(100, ((track.scrollLeft + track.clientWidth) / track.scrollWidth) * 100)}%`;
-        prev.disabled = track.scrollLeft <= 2;
-        next.disabled = atEnd;
-      };
-
-      // Track the intended card so rapid clicks queue up instead of reading a mid-animation position.
-      let target = null;
-      const maxIndex = () => Math.ceil((track.scrollWidth - track.clientWidth) / step());
-      const go = (dir) => {
-        const from = target ?? index();
-        target = Math.max(0, Math.min(maxIndex(), from + dir));
-        track.scrollTo({ left: target * step() });
-      };
-      const settle = () => { target = null; update(); };
-      if ("onscrollend" in window) track.addEventListener("scrollend", settle);
-      else { let t; track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(settle, 150); }, { passive: true }); }
-      prev.addEventListener("click", () => go(-1));
-      next.addEventListener("click", () => go(1));
-      track.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    const BOTTLES = [];
+    const freq = { top: new Map(), heart: new Map(), base: new Map() };
+    FAMILIES.forEach((f) => f.bottles.forEach(([name, house, year, img, top, heart, base]) => {
+      const raw = { top, heart, base };
+      const notes = {}, canonSet = {};
+      TIERS.forEach((t) => {
+        notes[t] = String(raw[t] || "").split(/,\s*/).map((x) => x.trim()).filter((x) => x && x !== "—");
+        canonSet[t] = new Set(notes[t].map(canon));
+        canonSet[t].forEach((c) => freq[t].set(c, (freq[t].get(c) || 0) + 1));
       });
-      track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-      window.addEventListener("resize", update);
-      update();
+      BOTTLES.push({ name, house, year, img, family: f.name, notes, canonSet, worn: wornBy[name + "|" + house] || [] });
+    }));
+    const NOTE_LIST = {};
+    TIERS.forEach((t) => { NOTE_LIST[t] = [...freq[t]].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); });
+    document.getElementById("eyebrow").textContent = `Perfume Library · Note finder · ${BOTTLES.length} bottles`;
+
+    // ---- State (kept in the URL so a search can be shared) ----
+    const state = { top: new Set(), heart: new Set(), base: new Set(), any: false, shown: 24 };
+    const query = { top: "", heart: "", base: "" };
+    const expanded = { top: false, heart: false, base: false };
+    const readURL = () => {
+      const q = new URLSearchParams(location.hash.slice(1));
+      TIERS.forEach((t) => { state[t] = new Set((q.get(t) || "").split("|").filter(Boolean)); });
+      state.any = q.get("any") === "1";
+    };
+    const writeURL = () => {
+      const q = new URLSearchParams();
+      TIERS.forEach((t) => state[t].size && q.set(t, [...state[t]].join("|")));
+      if (state.any) q.set("any", "1");
+      const h = q.toString();
+      history.replaceState(null, "", h ? "#" + h : location.pathname);
+    };
+
+    // ---- Note pickers ----
+    const SHOW = 18;
+    function renderTier(t) {
+      const el = document.querySelector(`.tier[data-tier="${t}"]`);
+      el.querySelector(".picked").innerHTML = [...state[t]].map((c) =>
+        `<button class="note-chip on" type="button" data-t="${t}" data-c="${esc(c)}" aria-pressed="true" aria-label="Remove ${esc(title(c))}">${esc(title(c))}</button>`).join("");
+      const q = canon(query[t] || "");
+      let list = NOTE_LIST[t].filter(([c]) => !state[t].has(c));
+      if (query[t]) list = list.filter(([c]) => c.includes(q) || c.includes(query[t].toLowerCase()));
+      const limit = query[t] || expanded[t] ? 60 : SHOW;
+      const rest = list.length - limit;
+      el.querySelector(".notes").innerHTML = list.length
+        ? list.slice(0, limit).map(([c, n]) =>
+            `<button class="note-chip" type="button" data-t="${t}" data-c="${esc(c)}" aria-pressed="false">${esc(title(c))}<span class="n">${n}</span></button>`).join("")
+          + (rest > 0 && !expanded[t] && !query[t] ? `<button class="more-notes" type="button" data-more="${t}">+ ${rest} more</button>` : "")
+          + (expanded[t] && !query[t] ? `<button class="more-notes" type="button" data-less="${t}">Show fewer</button>` : "")
+        : `<span class="none">No ${TIER_LABEL[t].toLowerCase()} notes match “${esc(query[t])}”.</span>`;
+    }
+
+    // ---- Scoring ----
+    // A chosen note found in the same layer counts 1; found in another layer it counts ½ (or 1 with "any layer").
+    function score(b) {
+      let total = 0, picks = 0, exact = 0;
+      const hits = { top: new Set(), heart: new Set(), base: new Set() };
+      const else_ = { top: new Set(), heart: new Set(), base: new Set() };
+      TIERS.forEach((t) => state[t].forEach((c) => {
+        picks++;
+        if (b.canonSet[t].has(c)) { total += 1; exact++; hits[t].add(c); return; }
+        const other = TIERS.find((o) => o !== t && b.canonSet[o].has(c));
+        if (other) { total += state.any ? 1 : 0.5; else_[other].add(c); }
+      }));
+      return { pct: picks ? total / picks : 0, exact, picks, hits, else_ };
+    }
+
+    const noteLine = (b, t, s) => b.notes[t].length ? `<div class="r-note"><dt>${TIER_LABEL[t]}</dt><dd>${
+      b.notes[t].map((raw) => {
+        const c = canon(raw);
+        if (s.hits[t].has(c)) return `<mark>${esc(raw)}</mark>`;
+        if (s.else_[t].has(c)) return `<mark class="elsewhere" title="You picked this for another layer">${esc(raw)}</mark>`;
+        return esc(raw);
+      }).join(", ")}</dd></div>` : "";
+
+    const resultCard = ({ b, s }) => `
+      <article class="r-card">
+        <div class="r-bottle"><img src="images/${b.img}.jpg" alt="${esc(b.name)} by ${esc(b.house)}" loading="lazy"><div class="shadow"></div></div>
+        <div class="r-body">
+          <div class="r-match"><div class="meter"><i style="width:${Math.round(s.pct * 100)}%"></i></div>
+            <span>${s.pct === 1 ? "Full match" : `${s.exact} of ${s.picks} in place`}${s.pct < 1 && s.pct > 0 && s.exact < s.picks && hasElse(s) ? " · more elsewhere" : ""}</span></div>
+          <h3 class="r-name">${esc(b.name)}</h3>
+          <p class="r-meta">${esc(b.house)}${b.year && b.year !== "—" ? ` · ${esc(b.year)}` : ""} · <a href="families.html#${esc(b.family.toLowerCase())}">${esc(b.family)}</a></p>
+          <dl class="r-notes">${TIERS.map((t) => noteLine(b, t, s)).join("")}</dl>
+          ${b.worn.length ? `<p class="worn">Worn by ${b.worn.slice(0, 3).map((p) => `<a href="celebrities.html">${esc(p)}</a>`).join(", ")}${b.worn.length > 3 ? ` and ${b.worn.length - 3} more` : ""}</p>` : ""}
+        </div>
+      </article>`;
+    const hasElse = (s) => TIERS.some((t) => s.else_[t].size);
+
+    function renderResults() {
+      const picks = TIERS.reduce((n, t) => n + state[t].size, 0);
+      const out = document.getElementById("results");
+      const count = document.getElementById("count");
+      const line = document.getElementById("sel-line");
+      if (!picks) {
+        count.innerHTML = `${BOTTLES.length} <em>bottles</em>`;
+        line.textContent = "Pick a note to start narrowing them down.";
+        out.innerHTML = `<div class="placeholder">
+          <p>Start with <em>whatever you remember</em>: one note is enough.</p>
+          <ol>
+            <li><span><b>Pick notes</b> in any layer. Search if you don't see yours; the number shows how many bottles have it.</span></li>
+            <li><span><b>Read the match.</b> Highlighted notes sit in the layer you chose; dashed ones are in a different layer.</span></li>
+            <li><span><b>Not sure which layer?</b> Turn on “Match notes in any layer”.</span></li>
+          </ol>
+        </div>`;
+        return;
+      }
+      const ranked = BOTTLES.map((b) => ({ b, s: score(b) }))
+        .filter((r) => r.s.pct > 0)
+        .sort((a, z) => z.s.pct - a.s.pct || z.s.exact - a.s.exact || a.b.name.localeCompare(z.b.name));
+      const full = ranked.filter((r) => r.s.pct === 1).length;
+      count.innerHTML = ranked.length ? `${ranked.length} <em>${ranked.length === 1 ? "perfume" : "perfumes"}</em>` : `No <em>matches</em>`;
+      line.innerHTML = (full ? `<b>${full}</b> ${full === 1 ? "has" : "have"} every note you chose. ` : "")
+        + TIERS.filter((t) => state[t].size).map((t) => `${TIER_LABEL[t]}: <b>${[...state[t]].map(title).map(esc).join(", ")}</b>`).join(" · ");
+      out.innerHTML = ranked.length
+        ? ranked.slice(0, state.shown).map(resultCard).join("")
+          + (ranked.length > state.shown ? `<button class="linkish show-more" type="button" id="show-more">Show ${Math.min(24, ranked.length - state.shown)} more</button>` : "")
+        : `<div class="placeholder"><p>Nothing in the archive has <em>that combination</em>.</p><ol><li><span>Try removing a note, or turn on <b>Match notes in any layer</b>.</span></li></ol></div>`;
+    }
+
+    function renderAll() {
+      TIERS.forEach(renderTier);
+      document.getElementById("any-layer").checked = state.any;
+      renderResults();
+      writeURL();
+    }
+
+    // ---- Events ----
+    document.querySelector(".pyramid").addEventListener("click", (e) => {
+      const chip = e.target.closest(".note-chip");
+      if (chip) {
+        const { t, c } = chip.dataset;
+        state[t].has(c) ? state[t].delete(c) : state[t].add(c);
+        state.shown = 24;
+        if (query[t]) { query[t] = ""; document.querySelector(`.tier[data-tier="${t}"] .search`).value = ""; }
+        renderAll();
+        return;
+      }
+      const more = e.target.closest("[data-more]"), less = e.target.closest("[data-less]");
+      if (more) { expanded[more.dataset.more] = true; renderTier(more.dataset.more); }
+      if (less) { expanded[less.dataset.less] = false; renderTier(less.dataset.less); }
     });
+    document.querySelectorAll(".search").forEach((input) => {
+      const t = input.closest(".tier").dataset.tier;
+      input.addEventListener("input", () => { query[t] = input.value.trim(); renderTier(t); });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const first = input.closest(".tier").querySelector(".notes .note-chip");
+          if (first) first.click();
+        }
+      });
+    });
+    document.getElementById("any-layer").addEventListener("change", (e) => { state.any = e.target.checked; renderAll(); });
+    document.getElementById("clear").addEventListener("click", () => { TIERS.forEach((t) => state[t].clear()); state.shown = 24; renderAll(); });
+    document.getElementById("results").addEventListener("click", (e) => {
+      if (e.target.id === "show-more") { state.shown += 24; renderResults(); }
+    });
+
+    // Quick starts: a few common moods, built only from notes that exist in the archive.
+    const STARTS = [
+      ["Fresh citrus", { top: ["bergamot", "lemon"], heart: ["neroli"], base: ["musk"] }],
+      ["Clean & aquatic", { top: ["sea notes"], heart: ["lavender"], base: ["musk", "cedar"] }],
+      ["Romantic florals", { top: ["bergamot"], heart: ["rose", "jasmine"], base: ["musk"] }],
+      ["Warm & sweet", { heart: ["iris"], base: ["vanilla", "tonka bean"] }],
+      ["Barbershop", { top: ["lavender"], heart: ["geranium"], base: ["oakmoss", "tonka bean"] }],
+      ["Smoky woods", { base: ["incense", "vetiver", "sandalwood"] }],
+    ];
+    const startsEl = document.getElementById("starts");
+    STARTS.forEach(([label, picks], i) => {
+      const valid = Object.fromEntries(Object.entries(picks).map(([t, cs]) => [t, cs.filter((c) => freq[t].has(c))]));
+      const n = Object.values(valid).flat().length;
+      if (!n) return;
+      startsEl.insertAdjacentHTML("beforeend", `<button class="start" type="button" data-i="${i}">${esc(label)}<small>${n} notes</small></button>`);
+      STARTS[i][2] = valid;
+    });
+    startsEl.addEventListener("click", (e) => {
+      const b = e.target.closest(".start"); if (!b) return;
+      const valid = STARTS[b.dataset.i][2];
+      TIERS.forEach((t) => { state[t] = new Set(valid[t] || []); });
+      state.shown = 24;
+      renderAll();
+      document.getElementById("resultbar").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    readURL();
+    renderAll();
   </script>
 </body>
 </html>

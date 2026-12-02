@@ -211,7 +211,8 @@
   <nav class="nav" aria-label="Site">
     <a class="brand" href="index.html">The <em>scent</em> archive</a>
     <ul class="nav-links">
-      <li><a href="index.html">Families</a></li>
+      <li><a href="index.html">Note finder</a></li>
+      <li><a href="families.html">Families</a></li>
       <li><a href="celebrities.html" aria-current="page">Celebrities</a></li>
     </ul>
   </nav>
@@ -337,7 +338,7 @@
             <div>
               <p class="person">${esc(p.person)}</p>
               <span class="cat">${esc(p.cat)}</span>
-              ${p.fam ? `<a class="fam" href="index.html#${esc(p.fam.toLowerCase())}">${esc(p.fam)}</a>` : ""}
+              ${p.fam ? `<a class="fam" href="families.html#${esc(p.fam.toLowerCase())}">${esc(p.fam)}</a>` : ""}
             </div>
           </div>
           <div>
@@ -351,7 +352,7 @@
             ${p.a.heart && p.a.heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(p.a.heart)}</dd></div>` : ""}
             ${p.a.base && p.a.base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(p.a.base)}</dd></div>` : ""}
           </dl>
-          <a class="more" href="index.html#${esc(p.a.family.toLowerCase())}">See it in the ${esc(p.a.family)} family →</a>` : ""}
+          <a class="more" href="families.html#${esc(p.a.family.toLowerCase())}">See it in the ${esc(p.a.family)} family →</a>` : ""}
           <p class="source">Source: <a href="${esc(p.src[1])}" target="_blank" rel="noopener">${esc(p.src[0])} ↗</a></p>
         </div>
       </article>`;

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scent Archive — Perfume Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ECE8E1;
+    --ink: #1C1B19;
+    --muted: #6E6A63;
+    --rule: #D6D1C8;
+    --faint: #B5AFA5;
+    --accent: #3F7A6C;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+  }
+  body { overflow-x: clip; }
+
+  /* Site nav (shared with the celebrities page) */
+  .nav {
+    max-width: 1600px; margin: 0 auto; padding: 32px 96px 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 600; text-decoration: none; color: var(--ink); }
+  .brand em { font-weight: 500; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    text-decoration: none; color: var(--muted); padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .family { scroll-margin-top: 112px; }
+
+  /* Category list: jumps to each family and tracks the one in view */
+  .toc {
+    position: sticky; top: 0; z-index: 10;
+    margin: -48px calc(-1 * var(--gutter)) -48px;
+    padding: 0 var(--gutter);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc ol {
+    list-style: none; display: flex; gap: 4px;
+    overflow-x: auto; scrollbar-width: none;
+    max-width: 1408px; margin: 0 auto;
+  }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc a {
+    display: flex; align-items: baseline; gap: 8px; white-space: nowrap;
+    padding: 18px 14px 16px; text-decoration: none; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color .2s, border-color .2s;
+  }
+  .toc a:first-child { padding-left: 0; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .toc .t-num { font-size: 10px; font-weight: 500; letter-spacing: .16em; color: var(--accent); }
+  .toc .t-name { font-family: var(--serif); font-size: 20px; font-style: italic; font-weight: 500; }
+  .toc .t-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--faint); }
+  .nav + .page { padding-top: 80px; }
+  .page {
+    /* Distance from the content edge to the viewport edge; carousels bleed into it. */
+    --gutter: max(96px, calc(50vw - 704px));
+    --fade: 48px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 112px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .header-title { display: flex; flex-direction: column; gap: 16px; }
+  .eyebrow {
+    color: var(--accent);
+    font-size: 11px; line-height: 14px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 96px; line-height: 92px; font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  h1 em { font-style: italic; }
+  .lede {
+    flex-shrink: 0; width: 420px;
+    color: var(--muted); font-size: 15px; line-height: 24px;
+  }
+  .lede strong { color: var(--ink); font-weight: 500; }
+
+  /* Family section */
+  .family {
+    display: flex;
+    gap: 48px;
+    padding-bottom: 96px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .family:last-child { padding-bottom: 0; border-bottom: 0; }
+  .intro {
+    width: 320px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .num {
+    color: var(--accent);
+    font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.16em;
+  }
+  .intro h2 {
+    font-family: var(--serif);
+    font-size: 56px; line-height: 56px; font-style: italic; font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .blurb { color: var(--muted); font-size: 14px; line-height: 22px; }
+  .spacer { flex-grow: 1; min-height: 24px; }
+  .controls { display: flex; flex-direction: column; gap: 20px; }
+  .progress-row { display: flex; align-items: center; gap: 16px; }
+  .count {
+    width: 56px; flex-shrink: 0;
+    font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+  }
+  .track-bar { position: relative; width: 200px; height: 2px; background: var(--rule); flex-shrink: 0; }
+  .track-fill {
+    position: absolute; left: 0; top: 0; height: 2px; background: var(--accent);
+    transition: width .35s ease;
+  }
+  .buttons { display: flex; gap: 12px; }
+  .btn {
+    width: 48px; height: 48px; border-radius: 24px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--ink);
+    background: var(--ink); color: var(--bg);
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .btn:disabled {
+    background: transparent; border-color: var(--rule); color: var(--faint);
+    cursor: default; transform: none;
+  }
+  .btn svg { display: block; }
+
+  /* Carousel */
+  .carousel {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; gap: 32px;
+    overflow-x: auto;
+    /* Run off the right edge of the window, and fade out softly on the left as cards scroll past the intro. */
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    margin-left: calc(-1 * var(--fade));
+    padding-left: var(--fade);
+    scroll-padding-left: var(--fade);
+    /* The mask isolates this layer, so the photos' multiply blend needs a background inside it. */
+    background: var(--bg);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade));
+            mask-image: linear-gradient(to right, transparent 0, #000 var(--fade));
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .carousel::-webkit-scrollbar { display: none; }
+  .card {
+    width: 300px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 14px;
+    scroll-snap-align: start;
+  }
+  .bottle {
+    width: 300px; height: 320px; padding-top: 12px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .bottle img {
+    width: 204px; height: 272px; object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform .4s ease;
+  }
+  .card:hover .bottle img { transform: translateY(-6px); }
+  .shadow {
+    width: 150px; height: 14px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(28,27,25,.28), rgba(28,27,25,0));
+    transition: transform .4s ease, opacity .4s ease;
+  }
+  .card:hover .shadow { transform: scaleX(.88); opacity: .75; }
+  .name-block { display: flex; flex-direction: column; gap: 4px; }
+  .name {
+    font-family: var(--serif);
+    font-size: 28px; line-height: 30px; font-weight: 600;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 11px; line-height: 14px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .notes {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .note { display: flex; gap: 12px; }
+  .note dt {
+    width: 44px; flex-shrink: 0;
+    color: var(--accent);
+    font-size: 11px; line-height: 20px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .note dd { font-size: 13px; line-height: 20px; }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .nav { padding: 24px 48px 0; }
+    .nav + .page { padding-top: 56px; }
+    .page { padding: 80px 48px; gap: 72px; --gutter: 48px; --fade: 48px; }
+    /* Stacked layout: the carousel spans the full window width, edge to edge. */
+    .carousel { -webkit-mask-image: none; mask-image: none; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .lede { width: auto; max-width: 520px; }
+    .family { flex-direction: column; gap: 32px; padding-bottom: 72px; }
+    .intro { width: auto; max-width: 560px; }
+    .spacer { display: none; }
+    .controls { margin-top: 10px; }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 20px 20px 0; }
+    .nav-links { gap: 18px; }
+    .nav + .page { padding-top: 40px; }
+    .page { padding: 56px 20px; gap: 56px; --gutter: 20px; --fade: 20px; }
+    h1 { font-size: 60px; line-height: 60px; }
+    .intro h2 { font-size: 44px; line-height: 46px; }
+    .card { width: 260px; }
+    .bottle { width: 260px; }
+    .carousel { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carousel { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <a class="brand" href="index.html">The <em>scent</em> archive</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Note finder</a></li>
+      <li><a href="families.html" aria-current="page">Families</a></li>
+      <li><a href="celebrities.html">Celebrities</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <header class="header">
+      <div class="header-title">
+        <p class="eyebrow" id="eyebrow">Perfume Library</p>
+        <h1>The <em>scent</em> archive</h1>
+      </div>
+      <p class="lede">
+        Every perfume is a pyramid. <strong>Top notes</strong> greet you in the first minutes,
+        the <strong>heart</strong> lasts a few hours, and the <strong>base</strong> is what stays on skin by evening.
+      </p>
+    </header>
+    <nav class="toc" aria-label="Families"><ol id="toc"></ol></nav>
+    <div id="families" style="display: contents"></div>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const pad = (n) => String(n).padStart(2, "0");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const chevL = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8L10 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chevR = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3L11 8L6 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    const total = FAMILIES.reduce((n, f) => n + f.bottles.length, 0);
+    document.getElementById("eyebrow").textContent =
+      `Perfume Library · ${FAMILIES.length} families · ${total} bottles`;
+
+    const card = ([name, house, year, img, top, heart, base]) => `
+      <article class="card">
+        <div class="bottle">
+          <img src="images/${img}.jpg" alt="${esc(name)} by ${esc(house)}" loading="lazy" width="204" height="272">
+          <div class="shadow"></div>
+        </div>
+        <div class="name-block">
+          <h3 class="name">${esc(name)}</h3>
+          <p class="meta">${esc(house)}${year && year !== "—" ? ` · ${esc(year)}` : ""}</p>
+        </div>
+        <dl class="notes">
+          ${top && top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>` : ""}
+          ${heart && heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(heart)}</dd></div>` : ""}
+          ${base && base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(base)}</dd></div>` : ""}
+        </dl>
+      </article>`;
+
+    const host = document.getElementById("families");
+    host.innerHTML = FAMILIES.map((f, i) => `
+      <section class="family" id="${esc(f.name.toLowerCase())}" aria-labelledby="fam-${i}">
+        <div class="intro">
+          <span class="num">${pad(i + 1)}</span>
+          <h2 id="fam-${i}">${esc(f.name)}</h2>
+          <p class="blurb">${esc(f.blurb)}</p>
+          <div class="spacer"></div>
+          <div class="controls">
+            <div class="progress-row">
+              <span class="count" aria-live="polite">01 / ${pad(f.bottles.length)}</span>
+              <div class="track-bar"><div class="track-fill"></div></div>
+            </div>
+            <div class="buttons">
+              <button class="btn prev" type="button" aria-label="Previous ${esc(f.name)} perfume">${chevL}</button>
+              <button class="btn next" type="button" aria-label="Next ${esc(f.name)} perfume">${chevR}</button>
+            </div>
+          </div>
+        </div>
+        <div class="carousel" tabindex="0" aria-label="${esc(f.name)} perfumes">
+          ${f.bottles.map(card).join("")}
+        </div>
+      </section>`).join("");
+
+    // Category list
+    const toc = document.getElementById("toc");
+    toc.innerHTML = FAMILIES.map((f, i) => `
+      <li><a href="#${esc(f.name.toLowerCase())}">
+        <span class="t-num">${pad(i + 1)}</span><span class="t-name">${esc(f.name)}</span><span class="t-count">${f.bottles.length}</span>
+      </a></li>`).join("");
+    const tocLinks = [...toc.querySelectorAll("a")];
+    const markCurrent = (id) => tocLinks.forEach((a) => {
+      const on = a.getAttribute("href") === "#" + id;
+      a.setAttribute("aria-current", on);
+      // Keep the active item visible in the row on narrow screens without moving the page.
+      if (on && (a.offsetLeft < toc.scrollLeft || a.offsetLeft + a.offsetWidth > toc.scrollLeft + toc.clientWidth)) {
+        toc.scrollTo({ left: a.offsetLeft - 20, behavior: "smooth" });
+      }
+    });
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const first = [...document.querySelectorAll(".family")].find((s) => seen.get(s.id));
+      markCurrent(first ? first.id : null);
+    }, { rootMargin: "-120px 0px -55% 0px" });
+    document.querySelectorAll(".family").forEach((s) => io.observe(s));
+
+    document.querySelectorAll(".family").forEach((sec) => {
+      const track = sec.querySelector(".carousel");
+      const cards = [...track.children];
+      const prev = sec.querySelector(".prev");
+      const next = sec.querySelector(".next");
+      const count = sec.querySelector(".count");
+      const fill = sec.querySelector(".track-fill");
+      const n = cards.length;
+
+      const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+      const index = () => Math.round(track.scrollLeft / step());
+
+      const update = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        const atEnd = track.scrollLeft >= max - 2;
+        const i = atEnd ? n - 1 : Math.min(index(), n - 1);
+        count.textContent = `${pad(i + 1)} / ${pad(n)}`;
+        fill.style.width = `${Math.min(100, ((track.scrollLeft + track.clientWidth) / track.scrollWidth) * 100)}%`;
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = atEnd;
+      };
+
+      // Track the intended card so rapid clicks queue up instead of reading a mid-animation position.
+      let target = null;
+      const maxIndex = () => Math.ceil((track.scrollWidth - track.clientWidth) / step());
+      const go = (dir) => {
+        const from = target ?? index();
+        target = Math.max(0, Math.min(maxIndex(), from + dir));
+        track.scrollTo({ left: target * step() });
+      };
+      const settle = () => { target = null; update(); };
+      if ("onscrollend" in window) track.addEventListener("scrollend", settle);
+      else { let t; track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(settle, 150); }, { passive: true }); }
+      prev.addEventListener("click", () => go(-1));
+      next.addEventListener("click", () => go(1));
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      });
+      track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    });
+  </script>
+</body>
+</html>
