@@ -231,6 +231,8 @@
     letter-spacing: 0.1em; text-transform: uppercase;
   }
   .note dd { font-size: 13px; line-height: 20px; }
+  /* Houses that publish only a flat list of notes, with no top/heart/base split */
+  .note dt.key { width: auto; white-space: nowrap; }
 
   /* Responsive */
   @media (max-width: 1200px) {
@@ -311,7 +313,7 @@
         </div>
         <dl class="notes">
           ${top && top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(top)}</dd></div>` : ""}
-          ${heart && heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(heart)}</dd></div>` : ""}
+          ${heart && heart !== "—" ? `<div class="note"><dt${top === "—" && base === "—" ? ' class="key"' : ""}>${top === "—" && base === "—" ? "Key notes" : "Heart"}</dt><dd>${esc(heart)}</dd></div>` : ""}
           ${base && base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(base)}</dd></div>` : ""}
         </dl>
       </article>`;
