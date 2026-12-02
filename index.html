@@ -142,6 +142,7 @@
   .r-notes { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule); padding-top: 10px; }
   .r-note { display: flex; gap: 10px; font-size: 13px; line-height: 20px; }
   .r-note dt { width: 42px; flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 20px; }
+  .r-note dt.key { width: auto; white-space: nowrap; }
   mark { background: var(--accent-soft); color: var(--ink); padding: 0 3px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   mark.elsewhere { background: transparent; border-bottom: 1px dashed var(--accent); padding: 0; border-radius: 0; }
   .worn { font-size: 12px; color: var(--muted); }
@@ -312,7 +313,9 @@
         canonSet[t] = new Set(notes[t].map(canon));
         canonSet[t].forEach((c) => freq[t].set(c, (freq[t].get(c) || 0) + 1));
       });
-      BOTTLES.push({ name, house, year, img, family: f.name, notes, canonSet, worn: wornBy[name + "|" + house] || [] });
+      // Some houses publish only a flat list of key notes, with no layers.
+      const keyOnly = !notes.top.length && !notes.base.length && notes.heart.length > 0;
+      BOTTLES.push({ name, house, year, img, family: f.name, notes, canonSet, keyOnly, worn: wornBy[name + "|" + house] || [] });
     }));
     const NOTE_LIST = {};
     TIERS.forEach((t) => { NOTE_LIST[t] = [...freq[t]].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); });
@@ -362,6 +365,8 @@
       const else_ = { top: new Set(), heart: new Set(), base: new Set() };
       TIERS.forEach((t) => state[t].forEach((c) => {
         picks++;
+        // No published layers: a note counts fully wherever you picked it.
+        if (b.keyOnly) { if (b.canonSet.heart.has(c)) { total += 1; exact++; hits.heart.add(c); } return; }
         if (b.canonSet[t].has(c)) { total += 1; exact++; hits[t].add(c); return; }
         const other = TIERS.find((o) => o !== t && b.canonSet[o].has(c));
         if (other) { total += state.any ? 1 : 0.5; else_[other].add(c); }
@@ -369,7 +374,7 @@
       return { pct: picks ? total / picks : 0, exact, picks, hits, else_ };
     }
 
-    const noteLine = (b, t, s) => b.notes[t].length ? `<div class="r-note"><dt>${TIER_LABEL[t]}</dt><dd>${
+    const noteLine = (b, t, s) => b.notes[t].length ? `<div class="r-note"><dt${b.keyOnly ? ' class="key"' : ""}>${b.keyOnly ? "Key notes" : TIER_LABEL[t]}</dt><dd>${
       b.notes[t].map((raw) => {
         const c = canon(raw);
         if (s.hits[t].has(c)) return `<mark>${esc(raw)}</mark>`;
