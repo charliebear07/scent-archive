@@ -177,6 +177,7 @@
   .notes { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
   .note { display: flex; gap: 10px; font-size: 12px; line-height: 18px; }
   .note dt { width: 40px; flex-shrink: 0; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; line-height: 18px; }
+  .note dt.key { width: auto; white-space: nowrap; }
   .source { margin-top: auto; font-size: 12px; color: var(--muted); }
   .source a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--faint); }
   .source a:hover { text-decoration-color: var(--accent); }
@@ -349,7 +350,7 @@
           <p class="how">${esc(p.how)}</p>
           ${p.a ? `<dl class="notes">
             ${p.a.top && p.a.top !== "—" ? `<div class="note"><dt>Top</dt><dd>${esc(p.a.top)}</dd></div>` : ""}
-            ${p.a.heart && p.a.heart !== "—" ? `<div class="note"><dt>Heart</dt><dd>${esc(p.a.heart)}</dd></div>` : ""}
+            ${p.a.heart && p.a.heart !== "—" ? `<div class="note"><dt${p.a.top === "—" && p.a.base === "—" ? ' class="key"' : ""}>${p.a.top === "—" && p.a.base === "—" ? "Key notes" : "Heart"}</dt><dd>${esc(p.a.heart)}</dd></div>` : ""}
             ${p.a.base && p.a.base !== "—" ? `<div class="note"><dt>Base</dt><dd>${esc(p.a.base)}</dd></div>` : ""}
           </dl>
           <a class="more" href="families.html#${esc(p.a.family.toLowerCase())}">See it in the ${esc(p.a.family)} family →</a>` : ""}
